@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Allows PrivateDroid AI to perform user-initiated taps, scrolls, and Back/Home/Recents navigation from your trusted Windows PC.</string>
+</resources>
