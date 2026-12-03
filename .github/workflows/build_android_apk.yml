@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -34,7 +37,7 @@ jobs:
           flutter create --platforms=android . --org com.privatedroid --project-name privatedroid_companion
           rm -rf android/app/src/main/kotlin/*
           cp -r /tmp/android_main_backup/* android/app/src/main/
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' android/app/build.gradle.kts
 
       - name: Install dependencies
         run: flutter pub get
@@ -42,8 +45,18 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release
 
+      - name: Rename APK for direct download
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/PrivateDroid-Companion.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: privatedroid-companion-apk
-          path: android_companion/build/app/outputs/flutter-apk/app-release.apk
+          path: android_companion/build/app/outputs/flutter-apk/PrivateDroid-Companion.apk
+
+      - name: Publish direct APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: PrivateDroid Companion APK (Latest)
+          files: android_companion/build/app/outputs/flutter-apk/PrivateDroid-Companion.apk
